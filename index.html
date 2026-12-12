@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Research.Ai</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div id="appShell" class="app-shell">
+    <!-- Left Navigation Bar with Live Tracking -->
+    <aside class="sidebar" aria-label="Navigation and Live Tracking">
+      <div class="sidebar-top">
+        <div class="sidebar-brand-group">
+          <button id="sidebarCloseBtn" class="icon-btn" type="button" title="Toggle navigation" aria-label="Toggle navigation">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+          </button>
+          <span class="nav-label">Navigation</span>
+        </div>
+        <button id="newSessionBtn" class="btn-sm" type="button">New Chat</button>
+      </div>
+
+      <div class="sidebar-scroll">
+        <!-- Live Tracking System -->
+        <section>
+          <div class="section-header">
+            <span class="section-title">Live Tracking</span>
+            <span id="overallStatusPill" class="status-pill">Idle</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+          <div id="trackerList" class="tracker-list">
+            <div class="tracker-item" data-step="1">
+              <div class="tracker-row">
+                <div class="step-indicator">1</div>
+                <div class="tracker-meta">
+                  <div class="tracker-title">
+                    <span>Search Agent</span>
+                    <span class="tracker-state-text">Waiting</span>
+                  </div>
+                  <div class="tracker-detail">Queries web sources via Tavily</div>
+                </div>
+              </div>
+            </div>
+            <div class="tracker-item" data-step="2">
+              <div class="tracker-row">
+                <div class="step-indicator">2</div>
+                <div class="tracker-meta">
+                  <div class="tracker-title">
+                    <span>Reader Agent</span>
+                    <span class="tracker-state-text">Waiting</span>
+                  </div>
+                  <div class="tracker-detail">Scrapes top relevant URL</div>
+                </div>
+              </div>
+            </div>
+            <div class="tracker-item" data-step="3">
+              <div class="tracker-row">
+                <div class="step-indicator">3</div>
+                <div class="tracker-meta">
+                  <div class="tracker-title">
+                    <span>Writer Chain</span>
+                    <span class="tracker-state-text">Waiting</span>
+                  </div>
+                  <div class="tracker-detail">Drafts structured research report</div>
+                </div>
+              </div>
+            </div>
+            <div class="tracker-item" data-step="4">
+              <div class="tracker-row">
+                <div class="step-indicator">4</div>
+                <div class="tracker-meta">
+                  <div class="tracker-title">
+                    <span>Critic Chain</span>
+                    <span class="tracker-state-text">Waiting</span>
+                  </div>
+                  <div class="tracker-detail">Reviews accuracy and quality</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- System Trace Log -->
+        <section>
+          <div class="section-header">
+            <span class="section-title">System Trace</span>
+            <span id="elapsedLabel" class="tracker-state-text">0.0s</span>
+          </div>
+          <div id="activityLog" class="activity-log">
+            <div class="log-entry">System ready. Enter a topic in chat to start tracking.</div>
+          </div>
+        </section>
+
+        <!-- History -->
+        <section>
+          <div class="section-header">
+            <span class="section-title">History</span>
+            <button id="clearHistoryBtn" class="text-btn" type="button">Clear</button>
+          </div>
+          <div id="historyList" class="history-list">
+            <div class="tracker-state-text">No previous runs</div>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-area">
+      <!-- Top Bar: Centered Research.Ai, Top-Right Profile -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="sidebarOpenBtn" class="icon-btn header-open-btn" type="button" title="Open navigation" aria-label="Open navigation">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="topbar-center">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="20" y1="20" x2="16" y2="16"></line>
+            </svg>
+          </span>
+          <span class="brand-title">Research.Ai</span>
+        </div>
+
+        <div class="topbar-right">
+          <button id="profileBtn" class="profile-btn" type="button" title="Profile and system settings" aria-label="Profile">P</button>
+          <div id="profilePopover" class="profile-popover" role="dialog" aria-label="User Profile">
+            <div class="profile-head">
+              <div id="profileAvatarLg" class="profile-avatar-lg">P</div>
+              <div>
+                <div id="profileDisplayName" class="profile-name">Principal Researcher</div>
+                <div id="profileRoleText" class="profile-role">Multi-Agent Workspace</div>
+              </div>
+            </div>
+
+            <div class="profile-section">
+              <div class="profile-kv">
+                <span class="profile-k">Display Name</span>
+              </div>
+              <div class="profile-input-row">
+                <input id="profileNameInput" class="profile-input" type="text" placeholder="Enter your name" />
+                <button id="saveProfileBtn" class="btn-sm" type="button">Save</button>
+              </div>
+            </div>
+
+            <div class="profile-section">
+              <div class="profile-kv">
+                <span class="profile-k">Active Model</span>
+                <span id="profileModel" class="profile-v">-</span>
+              </div>
+              <div class="profile-kv">
+                <span class="profile-k">Gemini API</span>
+                <span id="profileGeminiStatus" class="profile-v">Checking...</span>
+              </div>
+              <div class="profile-kv">
+                <span class="profile-k">Tavily Search</span>
+                <span id="profileTavilyStatus" class="profile-v">Checking...</span>
+              </div>
+              <div class="profile-kv">
+                <span class="profile-k">Reports Completed</span>
+                <span id="profileRunCount" class="profile-v">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Workspace Feed -->
+      <main id="workspaceScroll" class="workspace-scroll">
+        <div id="workspaceContainer" class="workspace-container">
+          <div id="welcomePanel" class="welcome-panel">
+            <span class="welcome-eyebrow">Four-Stage Multi-Agent Pipeline</span>
+            <h1 class="welcome-title">Research.Ai</h1>
+            <p class="welcome-desc">
+              Investigate any topic through coordinated web search, source extraction, structured synthesis, and critical evaluation with real-time execution tracking.
+            </p>
+          </div>
+
+          <div id="threadList" class="thread-list"></div>
+        </div>
+      </main>
+
+      <!-- Bottom Pill Chat Input -->
+      <footer class="chat-dock">
+        <form id="chatForm" class="chat-form">
+          <input
+            id="chatInput"
+            class="chat-input"
+            type="text"
+            autocomplete="off"
+            placeholder="Chat with Research.Ai — enter a research topic..."
+          />
+          <button id="chatSubmitBtn" class="chat-submit" type="submit">
+            <span>Send</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </form>
+        <div class="chat-hint">
+          <span>Pipeline: Search Agent -&gt; Reader Agent -&gt; Writer Chain -&gt; Critic Chain</span>
+          <span>Press Enter to submit</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    const appShell = document.getElementById("appShell");
+    const sidebarCloseBtn = document.getElementById("sidebarCloseBtn");
+    const sidebarOpenBtn = document.getElementById("sidebarOpenBtn");
+    const newSessionBtn = document.getElementById("newSessionBtn");
+    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+
+    const profileBtn = document.getElementById("profileBtn");
+    const profilePopover = document.getElementById("profilePopover");
+    const profileAvatarLg = document.getElementById("profileAvatarLg");
+    const profileDisplayName = document.getElementById("profileDisplayName");
+    const profileNameInput = document.getElementById("profileNameInput");
+    const saveProfileBtn = document.getElementById("saveProfileBtn");
+    const profileModel = document.getElementById("profileModel");
+    const profileGeminiStatus = document.getElementById("profileGeminiStatus");
+    const profileTavilyStatus = document.getElementById("profileTavilyStatus");
+    const profileRunCount = document.getElementById("profileRunCount");
+
+    const overallStatusPill = document.getElementById("overallStatusPill");
+    const progressFill = document.getElementById("progressFill");
+    const trackerList = document.getElementById("trackerList");
+    const activityLog = document.getElementById("activityLog");
+    const elapsedLabel = document.getElementById("elapsedLabel");
+    const historyList = document.getElementById("historyList");
+
+    const workspaceScroll = document.getElementById("workspaceScroll");
+    const welcomePanel = document.getElementById("welcomePanel");
+    const threadList = document.getElementById("threadList");
+    const chatForm = document.getElementById("chatForm");
+    const chatInput = document.getElementById("chatInput");
+    const chatSubmitBtn = document.getElementById("chatSubmitBtn");
+
+    const defaultStageDescriptions = {
+      1: "Queries web sources via Tavily",
+      2: "Scrapes top relevant URL",
+      3: "Drafts structured research report",
+      4: "Reviews accuracy and quality"
+    };
+
+    let isRunning = false;
+    let timerInterval = null;
+    let runStartedAt = 0;
+    let historyItems = [];
+    let activeHistoryId = null;
+
+    function toggleSidebar() {
+      appShell.classList.toggle("sidebar-collapsed");
+    }
+    sidebarCloseBtn.addEventListener("click", toggleSidebar);
+    sidebarOpenBtn.addEventListener("click", toggleSidebar);
+
+    function loadProfile() {
+      const savedName = localStorage.getItem("research_ai_profile_name") || "Principal Researcher";
+      applyProfileName(savedName);
+      profileNameInput.value = savedName;
+    }
+
+    function applyProfileName(name) {
+      const clean = (name || "Principal Researcher").trim() || "Principal Researcher";
+      const initial = clean.charAt(0).toUpperCase();
+      profileDisplayName.textContent = clean;
+      profileBtn.textContent = initial;
+      profileAvatarLg.textContent = initial;
+    }
+
+    saveProfileBtn.addEventListener("click", () => {
+      const val = profileNameInput.value.trim() || "Principal Researcher";
+      localStorage.setItem("research_ai_profile_name", val);
+      applyProfileName(val);
+    });
+
+    profileBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      profilePopover.classList.toggle("open");
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!profilePopover.contains(e.target) && e.target !== profileBtn) {
+        profilePopover.classList.remove("open");
+      }
+    });
+
+    async function loadSystemStatus() {
+      try {
+        const res = await fetch("/api/status");
+        if (!res.ok) return;
+        const data = await res.json();
+        profileModel.textContent = data.model;
+
+        profileGeminiStatus.textContent = data.keys.gemini ? "Connected" : "Missing";
+        profileGeminiStatus.className = "profile-v " + (data.keys.gemini ? "ok" : "missing");
+
+        profileTavilyStatus.textContent = data.keys.tavily ? "Connected" : "Missing";
+        profileTavilyStatus.className = "profile-v " + (data.keys.tavily ? "ok" : "missing");
+      } catch (err) {
+        profileModel.textContent = "offline";
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatInline(text) {
+      let s = escapeHtml(text);
+      s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+      s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+      s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+      return s;
+    }
+
+    function renderMarkdown(md) {
+      if (!md) return "<p>No content returned.</p>";
+      const lines = String(md).replace(/\r\n/g, "\n").split("\n");
+      let html = [];
+      let inUl = false;
+      let inOl = false;
+      let inCode = false;
+      let inTable = false;
+
+      function closeLists() {
+        if (inUl) { html.push("</ul>"); inUl = false; }
+        if (inOl) { html.push("</ol>"); inOl = false; }
+      }
+
+      function closeTable() {
+        if (inTable) { html.push("</tbody></table>"); inTable = false; }
+      }
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        if (line.trim().startsWith("```")) {
+          closeLists();
+          closeTable();
+          if (!inCode) {
+            html.push("<pre><code>");
+            inCode = true;
+          } else {
+            html.push("</code></pre>");
+            inCode = false;
+          }
+          continue;
+        }
+        if (inCode) {
+          html.push(escapeHtml(line) + "\n");
+          continue;
+        }
+
+        const trimmed = line.trim();
+        if (!trimmed) {
+          closeLists();
+          closeTable();
+          continue;
+        }
+        if (/^---+$/.test(trimmed)) {
+          closeLists();
+          closeTable();
+          html.push("<hr />");
+          continue;
+        }
+
+        if (trimmed.startsWith("|") && trimmed.endsWith("|")) {
+          closeLists();
+          const cells = trimmed.slice(1, -1).split("|").map((c) => c.trim());
+          if (cells.every((c) => /^:?-{2,}:?$/.test(c))) {
+            continue;
+          }
+          if (!inTable) {
+            const nextLine = (lines[i + 1] || "").trim();
+            const isHeader = nextLine.startsWith("|") && nextLine.includes("---");
+            html.push("<table>");
+            if (isHeader) {
+              html.push("<thead><tr>" + cells.map((c) => `<th>${formatInline(c)}</th>`).join("") + "</tr></thead><tbody>");
+            } else {
+              html.push("<tbody><tr>" + cells.map((c) => `<td>${formatInline(c)}</td>`).join("") + "</tr>");
+            }
+            inTable = true;
+          } else {
+            html.push("<tr>" + cells.map((c) => `<td>${formatInline(c)}</td>`).join("") + "</tr>");
+          }
+          continue;
+        } else {
+          closeTable();
+        }
+
+        const headingMatch = trimmed.match(/^(#{1,4})\s+(.*)$/);
+        if (headingMatch) {
+          closeLists();
+          const level = headingMatch[1].length;
+          html.push(`<h${level}>${formatInline(headingMatch[2])}</h${level}>`);
+          continue;
+        }
+
+        const ulMatch = trimmed.match(/^[-*]\s+(.*)$/);
+        if (ulMatch) {
+          if (inOl) { html.push("</ol>"); inOl = false; }
+          if (!inUl) { html.push("<ul>"); inUl = true; }
+          html.push(`<li>${formatInline(ulMatch[1])}</li>`);
+          continue;
+        }
+
+        const olMatch = trimmed.match(/^\d+\.\s+(.*)$/);
+        if (olMatch) {
+          if (inUl) { html.push("</ul>"); inUl = false; }
+          if (!inOl) { html.push("<ol>"); inOl = true; }
+          html.push(`<li>${formatInline(olMatch[1])}</li>`);
+          continue;
+        }
+
+        closeLists();
+        html.push(`<p>${formatInline(trimmed)}</p>`);
+      }
+
+      closeLists();
+      closeTable();
+      if (inCode) html.push("</code></pre>");
+      return html.join("");
+    }
+
+    function resetTracking() {
+      overallStatusPill.textContent = "Idle";
+      overallStatusPill.className = "status-pill";
+      progressFill.style.width = "0%";
+      elapsedLabel.textContent = "0.0s";
+
+      trackerList.querySelectorAll(".tracker-item").forEach((el) => {
+        const step = el.dataset.step;
+        el.className = "tracker-item";
+        el.querySelector(".step-indicator").textContent = step;
+        el.querySelector(".tracker-state-text").textContent = "Waiting";
+        el.querySelector(".tracker-detail").textContent = defaultStageDescriptions[step];
+      });
+    }
+
+    function appendLog(message, timestamp) {
+      const entry = document.createElement("div");
+      entry.className = "log-entry";
+      const timeSpan = document.createElement("span");
+      timeSpan.className = "log-time";
+      timeSpan.textContent = timestamp || new Date().toTimeString().slice(0, 8);
+      entry.appendChild(timeSpan);
+      entry.appendChild(document.createTextNode(message));
+      activityLog.appendChild(entry);
+      activityLog.scrollTop = activityLog.scrollHeight;
+    }
+
+    function updateStepTracker(step, status, detail, timestamp) {
+      const item = trackerList.querySelector(`.tracker-item[data-step="${step}"]`);
+      if (!item) return;
+
+      item.className = `tracker-item ${status}`;
+      const stateLabel = item.querySelector(".tracker-state-text");
+      const detailLabel = item.querySelector(".tracker-detail");
+      const indicator = item.querySelector(".step-indicator");
+
+      if (status === "running") {
+        stateLabel.textContent = "Running";
+        indicator.textContent = step;
+        progressFill.style.width = `${(step - 1) * 25 + 12}%`;
+      } else if (status === "completed") {
+        stateLabel.textContent = "Done";
+        indicator.textContent = "OK";
+        progressFill.style.width = `${step * 25}%`;
+      } else if (status === "error") {
+        stateLabel.textContent = "Failed";
+        indicator.textContent = "!";
+      }
+
+      if (detail) {
+        detailLabel.textContent = detail;
+        appendLog(`Step ${step}: ${detail}`, timestamp);
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      runStartedAt = Date.now();
+      timerInterval = setInterval(() => {
+        const sec = ((Date.now() - runStartedAt) / 1000).toFixed(1);
+        elapsedLabel.textContent = `${sec}s`;
+      }, 100);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function extractCriticMeta(feedback) {
+      const scoreMatch = String(feedback || "").match(/(?:Overall\s+)?Score\s*:\s*([0-9]+(?:\.[0-9]+)?\s*\/\s*10)/i);
+      const verdictMatch = String(feedback || "").match(/(?:Final\s+)?Verdict\s*:\s*\n?\s*(APPROVED|NEEDS REVISION)/i);
+      return {
+        score: scoreMatch ? scoreMatch[1].replace(/\s+/g, "") : "N/A",
+        verdict: verdictMatch ? verdictMatch[1].toUpperCase() : "REVIEWED"
+      };
+    }
+
+    function slugify(text) {
+      return (text || "report").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 60) || "report";
+    }
+
+    function downloadTextFile(filename, content) {
+      const blob = new Blob([content], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function renderResultCard(record) {
+      const { topic, state, duration } = record;
+      const criticMeta = extractCriticMeta(state.feedback);
+      const verdictClass = criticMeta.verdict === "APPROVED" ? "approved" : (criticMeta.verdict === "NEEDS REVISION" ? "revision" : "");
+
+      const card = document.createElement("div");
+      card.className = "result-card";
+      card.innerHTML = `
+        <div class="result-card-header">
+          <div class="tab-bar" role="tablist">
+            <button class="tab-btn active" type="button" data-tab="report">Report</button>
+            <button class="tab-btn" type="button" data-tab="critic">Critic Review</button>
+            <button class="tab-btn" type="button" data-tab="search">Search Findings</button>
+            <button class="tab-btn" type="button" data-tab="scraped">Scraped Content</button>
+          </div>
+          <div class="result-actions">
+            <span class="tracker-state-text">${duration ? duration + "s" : ""}</span>
+            <button class="btn-sm copy-btn" type="button">Copy Report</button>
+            <button class="btn-sm download-btn" type="button">Download .md</button>
+          </div>
+        </div>
+        <div class="result-body">
+          <div class="tab-panel active markdown-body" data-panel="report"></div>
+          <div class="tab-panel" data-panel="critic">
+            <div class="critic-summary-bar">
+              <div class="metric-box">
+                <div class="metric-box-label">Overall Score</div>
+                <div class="metric-box-value">${escapeHtml(criticMeta.score)}</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-box-label">Final Verdict</div>
+                <div class="metric-box-value ${verdictClass}">${escapeHtml(criticMeta.verdict)}</div>
+              </div>
+            </div>
+            <div class="markdown-body critic-content"></div>
+          </div>
+          <div class="tab-panel markdown-body" data-panel="search"></div>
+          <div class="tab-panel markdown-body" data-panel="scraped"></div>
+        </div>
+      `;
+
+      card.querySelector('[data-panel="report"]').innerHTML = renderMarkdown(state.report);
+      card.querySelector(".critic-content").innerHTML = renderMarkdown(state.feedback);
+      card.querySelector('[data-panel="search"]').innerHTML = renderMarkdown(state.search_result);
+      card.querySelector('[data-panel="scraped"]').innerHTML = renderMarkdown(state.scraped_content);
+
+      const tabBtns = card.querySelectorAll(".tab-btn");
+      const panels = card.querySelectorAll(".tab-panel");
+      tabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.tab;
+          tabBtns.forEach((b) => b.classList.toggle("active", b === btn));
+          panels.forEach((p) => p.classList.toggle("active", p.dataset.panel === target));
+        });
+      });
+
+      const copyBtn = card.querySelector(".copy-btn");
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(state.report || "");
+          copyBtn.textContent = "Copied";
+          setTimeout(() => { copyBtn.textContent = "Copy Report"; }, 1500);
+        } catch (err) {
+          copyBtn.textContent = "Failed";
+        }
+      });
+
+      card.querySelector(".download-btn").addEventListener("click", () => {
+        downloadTextFile(`${slugify(topic)}.md`, state.report || "");
+      });
+
+      return card;
+    }
+
+    function renderHistorySidebar() {
+      historyList.innerHTML = "";
+      profileRunCount.textContent = String(historyItems.length);
+
+      if (historyItems.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "tracker-state-text";
+        empty.textContent = "No previous runs";
+        historyList.appendChild(empty);
+        return;
+      }
+
+      historyItems.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "history-item" + (item.id === activeHistoryId ? " active" : "");
+
+        const topicDiv = document.createElement("div");
+        topicDiv.className = "history-topic";
+        topicDiv.textContent = item.topic;
+
+        const timeDiv = document.createElement("div");
+        timeDiv.className = "history-time";
+        timeDiv.textContent = `${item.timestamp} - ${item.duration}s`;
+
+        btn.appendChild(topicDiv);
+        btn.appendChild(timeDiv);
+
+        btn.addEventListener("click", () => {
+          if (isRunning) return;
+          activeHistoryId = item.id;
+          renderHistorySidebar();
+          welcomePanel.style.display = "none";
+          threadList.innerHTML = "";
+
+          const qRow = document.createElement("div");
+          qRow.className = "query-bubble-row";
+          const qBubble = document.createElement("div");
+          qBubble.className = "query-bubble";
+          qBubble.textContent = item.topic;
+          qRow.appendChild(qBubble);
+
+          threadList.appendChild(qRow);
+          threadList.appendChild(renderResultCard(item));
+        });
+
+        historyList.appendChild(btn);
+      });
+    }
+
+    async function runTopic(topic) {
+      const cleanTopic = topic.trim();
+      if (!cleanTopic || isRunning) return;
+
+      isRunning = true;
+      chatSubmitBtn.disabled = true;
+      chatInput.value = "";
+      welcomePanel.style.display = "none";
+
+      resetTracking();
+      activityLog.innerHTML = "";
+      overallStatusPill.textContent = "Running";
+      overallStatusPill.className = "status-pill running";
+      startTimer();
+      appendLog(`Started research for "${cleanTopic}"`);
+
+      const qRow = document.createElement("div");
+      qRow.className = "query-bubble-row";
+      const qBubble = document.createElement("div");
+      qBubble.className = "query-bubble";
+      qBubble.textContent = cleanTopic;
+      qRow.appendChild(qBubble);
+      threadList.appendChild(qRow);
+
+      const runningCard = document.createElement("div");
+      runningCard.className = "running-card";
+      runningCard.innerHTML = `
+        <div>
+          <div class="running-card-title">Pipeline executing...</div>
+          <div class="running-card-sub">Initializing Search Agent</div>
+        </div>
+        <div class="spinner" aria-hidden="true"></div>
+      `;
+      threadList.appendChild(runningCard);
+      workspaceScroll.scrollTop = workspaceScroll.scrollHeight;
+
+      const runningSub = runningCard.querySelector(".running-card-sub");
+
+      try {
+        const response = await fetch("/api/research/stream", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ topic: cleanTopic }),
+        });
+
+        if (!response.ok || !response.body) {
+          throw new Error(`Server returned HTTP ${response.status}`);
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+          const frames = buffer.split("\n\n");
+          buffer = frames.pop() || "";
+
+          for (const frame of frames) {
+            const dataLine = frame
+              .split("\n")
+              .find((l) => l.startsWith("data: "));
+            if (!dataLine) continue;
+
+            const payload = JSON.parse(dataLine.slice(6));
+
+            if (payload.type === "step") {
+              updateStepTracker(payload.step, payload.status, payload.detail, payload.timestamp);
+              runningSub.textContent = `Step ${payload.step}/4: ${payload.detail}`;
+            } else if (payload.type === "result") {
+              stopTimer();
+              elapsedLabel.textContent = `${payload.duration_seconds}s`;
+              progressFill.style.width = "100%";
+              overallStatusPill.textContent = "Completed";
+              overallStatusPill.className = "status-pill completed";
+              appendLog(`Pipeline finished in ${payload.duration_seconds}s`);
+
+              const record = {
+                id: Date.now(),
+                topic: cleanTopic,
+                timestamp: new Date().toTimeString().slice(0, 8),
+                duration: payload.duration_seconds,
+                state: payload.state,
+              };
+              historyItems.unshift(record);
+              activeHistoryId = record.id;
+              renderHistorySidebar();
+
+              runningCard.replaceWith(renderResultCard(record));
+              workspaceScroll.scrollTop = workspaceScroll.scrollHeight;
+            } else if (payload.type === "error") {
+              throw new Error(payload.message || "Unknown pipeline error");
+            }
+          }
+        }
+      } catch (err) {
+        stopTimer();
+        overallStatusPill.textContent = "Error";
+        overallStatusPill.className = "status-pill error";
+        appendLog(`Error: ${err.message}`);
+
+        runningCard.className = "running-card";
+        runningCard.style.borderColor = "#fecaca";
+        runningCard.style.borderLeftColor = "#b91c1c";
+        runningCard.style.background = "#fef2f2";
+        runningCard.innerHTML = `
+          <div>
+            <div class="running-card-title" style="color: #b91c1c;">Pipeline failed</div>
+            <div class="running-card-sub" style="color: #7f1d1d;">${escapeHtml(err.message)}</div>
+          </div>
+        `;
+      } finally {
+        isRunning = false;
+        chatSubmitBtn.disabled = false;
+        chatInput.focus();
+      }
+    }
+
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      runTopic(chatInput.value);
+    });
+
+    newSessionBtn.addEventListener("click", () => {
+      if (isRunning) return;
+      activeHistoryId = null;
+      renderHistorySidebar();
+      threadList.innerHTML = "";
+      welcomePanel.style.display = "block";
+      resetTracking();
+      activityLog.innerHTML = '<div class="log-entry">New session started. Ready for a topic.</div>';
+      chatInput.focus();
+    });
+
+    clearHistoryBtn.addEventListener("click", () => {
+      if (isRunning) return;
+      historyItems = [];
+      activeHistoryId = null;
+      renderHistorySidebar();
+    });
+
+    loadProfile();
+    loadSystemStatus();
+  </script>
+</body>
+</html>
